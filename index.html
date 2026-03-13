@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>四川村落当代志</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600;700&family=Noto+Sans+SC:wght@200;300;400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --white: #ffffff;
+  --paper: #f7f3ec;
+  --paper2: #ede8de;
+  --paper3: #e4ddd0;
+  --ink: #1c1610;
+  --ink2: #352e24;
+  --ink3: #4a4238;
+  --r1: #3a1a08;
+  --r2: #6b3318;
+  --r3: #9a5228;
+  --r4: #c07840;
+  --r5: #d99e6a;
+  --r6: #e8c49a;
+  --r7: #f2dfc4;
+  --r8: #f9f0e4;
+  --b1: #1a2838;
+  --b2: #2a4058;
+  --b3: #3a5878;
+  --b4: #6a90b0;
+  --line: rgba(58,26,8,0.1);
+  --line2: rgba(58,26,8,0.06);
+  --line3: rgba(58,26,8,0.04);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--white);
+  color: var(--ink);
+  font-family: 'Noto Serif SC', serif;
+  height: 100vh; overflow: hidden;
+}
+
+/* ── VIEWS ── */
+#view-atlas, #view-village, #view-person {
+  position: absolute; inset: 0;
+  transition: opacity 0.5s ease, transform 0.5s ease;
+}
+.hidden { opacity:0 !important; pointer-events:none !important; transform:translateX(18px) !important; }
+.hidden-left { opacity:0 !important; pointer-events:none !important; transform:translateX(-18px) !important; }
+
+/* ══════════════════════════════════════
+   SHARED TOPBAR
+══════════════════════════════════════ */
+.topbar {
+  display: flex; align-items: center;
+  height: 54px; padding: 0 36px; gap: 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+  position: relative; z-index: 20;
+  flex-shrink: 0;
+}
+
+.tb-project {
+  font-size: 14px; font-weight: 700;
+  letter-spacing: 0.2em; color: var(--r1);
+  cursor: pointer; transition: color 0.2s;
+}
+.tb-project:hover { color: var(--r3); }
+
+.tb-sep { width:1px; height:14px; background:var(--line); flex-shrink:0; }
+
+.tb-crumb {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 9px; letter-spacing: 0.4em;
+  color: var(--r3); font-weight: 200;
+}
+
+.tb-right { margin-left:auto; display:flex; align-items:center; gap:10px; }
+
+.tb-btn {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 9px; letter-spacing: 0.35em; font-weight: 300;
+  background: transparent; border: 1px solid var(--line);
+  color: var(--r3); padding: 5px 14px; cursor: pointer;
+  transition: all 0.2s;
+}
+.tb-btn:hover, .tb-btn.on {
+  background: var(--r3); color: white; border-color: var(--r3);
+}
+
+.back-btn {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 9px; letter-spacing: 0.4em; font-weight: 200;
+  color: var(--r3); background: transparent; border: none;
+  cursor: pointer; display: flex; align-items: center; gap: 6px;
+  transition: color 0.2s;
+}
+.back-btn:hover { color: var(--r1); }
+.back-btn::before { content:'←'; font-size:13px; }
+
+/* ══════════════════════════════════════
+   ATLAS VIEW
+══════════════════════════════════════ */
+#atlas-layout {
+  display: grid;
+  grid-template-rows: 54px 1fr;
+  height: 100vh;
+}
+
+#atlas-body {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  overflow: hidden;
+}
+
+/* Left */
+#atlas-left {
+  border-right: 1px solid var(--line);
+  background: var(--paper);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+.al-hero {
+  padding: 28px 28px 22px;
+  border-bottom: 1px solid var(--line);
+  position: relative; overflow: hidden;
+}
+
+/* Village rooftop silhouette */
+.al-rooftop {
+  position: absolute; bottom:0; left:0; right:0;
+  height: 56px; opacity: 0.07; pointer-events:none;
+}
+
+.al-eyebrow {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 9px; letter-spacing: 0.5em;
+  color: var(--r3); font-weight: 200;
+  margin-bottom: 6px; position: relative;
+}
+.al-num {
+  font-size: 42px; font-weight: 700;
+  color: var(--r1); letter-spacing: -0.02em;
+  line-height: 1; position: relative;
+}
+.al-unit { font-size: 14px; font-weight: 300; color: var(--r3); margin-left: 4px; }
+.al-desc {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 9px; letter-spacing: 0.25em;
+  color: var(--r4); font-weight: 200;
+  margin-top: 6px; position: relative;
+}
+
+.al-stats {
+  display: grid; grid-template-columns: repeat(3,1fr);
+  border-bottom: 1px solid var(--line);
+}
+.al-stat {
+  padding: 13px 12px; text-align: center;
+  border-right: 1px solid var(--line);
+}
+.al-stat:last-child { border-right: none; }
+.al-stat-n {
+  font-size: 20px; font-weight: 600;
+  color: var(--r2); letter-spacing: 0.02em;
+}
+.al-stat-k {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 8px; letter-spacing: 0.2em;
+  color: var(--r4); font-weight: 200; margin-top: 2px;
+}
+
+.village-list { flex:1; overflow-y:auto; padding: 6px 0; }
+.village-list::-webkit-scrollbar { width:2px; }
+.village-list::-webkit-scrollbar-thumb { background:var(--line); }
+
+.vl-row {
+  display: flex; align-items: center;
+  padding: 10px 24px; gap: 12px;
+  cursor: pointer; border-left: 3px solid transparent;
+  transition: all 0.2s;
+}
+.vl-row:hover { background: var(--r8); border-left-color: var(--r4); }
+.vl-row.active { background: var(--r7); border-left-color: var(--r2); }
+
+.vl-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+
+.vl-info { flex:1; }
+.vl-name { font-size:13px; letter-spacing:0.1em; color:var(--ink); margin-bottom:2px; }
+.vl-meta {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 9px; letter-spacing: 0.2em;
+  color: var(--r4); font-weight: 200;
+}
+.vl-ct {
+  font-family: 'Noto Sans SC', sans-serif;
+  font-size: 9px; color: var(--r3); font-weight: 300;
+}
+
+.al-footer {
+  padding: 14px 24px; border-top: 1px solid var(--line);
+}
+.prog-row {
+  display:flex; justify-content:space-between;
+  font-family:'Noto Sans SC',sans-serif; font-size:9px;
+  letter-spacing:0.3em; color:var(--r4); font-weight:200;
+  margin-bottom: 7px;
+}
+.prog-track { height:2px; background:var(--line); }
+.prog-fill { height:100%; background:var(--r3); transition:width 1s ease; }
+
+/* Atlas map */
+#atlas-map {
+  position: relative; overflow: hidden;
+  background: var(--paper2);
+}
+
+#map-village-bg {
+  position: absolute; bottom:0; left:0; right:0;
+  height: 45%; pointer-events:none; z-index:0; opacity:0.07;
+}
+
+#atlas-svg { width:100%; height:100%; position:relative; z-index:1; }
+
+#map-card {
+  position: absolute;
+  background: var(--white);
+  border: 1px solid var(--line);
+  padding: 14px 18px;
+  pointer-events: none; opacity:0;
+  transition: opacity 0.2s;
+  z-index: 20;
+  box-shadow: 0 4px 24px rgba(58,26,8,0.08);
+  min-width: 180px;
+}
+#map-card.show { opacity:1; }
+.mc-name { font-size:15px; letter-spacing:0.12em; color:var(--r1); margin-bottom:5px; font-weight:600; }
+.mc-meta {
+  font-family:'Noto Sans SC',sans-serif; font-size:9px;
+  letter-spacing:0.2em; color:var(--r3); font-weight:200; line-height:2;
+}
+
+/* ══════════════════════════════════════
+   VILLAGE VIEW
+══════════════════════════════════════ */
+#village-layout {
+  display: grid;
+  grid-template-rows: 54px 1fr;
+  height: 100vh;
+}
+
+#village-body {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  overflow: hidden;
+}
+
+/* Village main — people grid */
+#village-main {
+  overflow-y: auto; background: var(--paper);
+}
+#village-main::-webkit-scrollbar { width:2px; }
+#village-main::-webkit-scrollbar-thumb { background:var(--line); }
+
+/* Village hero banner */
+.vh-hero {
+  position: relative; height: 160px; overflow: hidden;
+  background: var(--paper2);
+  border-bottom: 1px solid var(--line);
+}
+
+.vh-bg {
+  position: absolute; inset:0; width:100%; height:100%;
+  opacity: 0.12;
+}
+
+.vh-info {
+  position: absolute; bottom:20px; left:32px; z-index:2;
+}
+.vh-eyebrow {
+  font-family:'Noto Sans SC',sans-serif; font-size:9px;
+  letter-spacing:0.5em; color:var(--r3); font-weight:200; margin-bottom:4px;
+}
+.vh-name {
+  font-size:32px; font-weight:700;
+  letter-spacing:0.12em; color:var(--r1); line-height:1;
+}
+.vh-sub {
+  font-family:'Noto Sans SC',sans-serif; font-size:9px;
+  letter-spacing:0.25em; color:var(--r4); font-weight:200; margin-top:5px;
+}
+
+.vh-stats {
+  position: absolute; right:32px; bottom:20px; z-index:2;
+  display:flex; gap:20px; text-align:right;
+}
+.vh-stat-n { font-size:22px; font-weight:600; color:var(--r2); line-height:1; }
+.vh-stat-k {
+  font-family:'Noto Sans SC',sans-serif; font-size:8px;
+  letter-spacing:0.25em; color:var(--r4); font-weight:200; margin-top:2px;
+}
+
+/* Birth timeline strip */
+.timeline-strip {
+  padding: 14px 28px 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--white);
+}
+.ts-label {
+  font-family:'Noto Sans SC',sans-serif; font-size:8px;
+  letter-spacing:0.5em; color:var(--r4); font-weight:200;
+  margin-bottom:8px;
+}
+.ts-track {
+  position: relative; height: 24px;
+  display: flex; align-items: center; gap:0;
+  margin-bottom: 6px;
+}
+.ts-decade {
+  flex:1; text-align:center;
+  font-family:'Noto Sans SC',sans-serif; font-size:7.5px;
+  letter-spacing:0.15em; color:var(--r5); font-weight:200;
+  border-left: 1px solid var(--line2);
+  padding-bottom: 4px; padding-top: 14px;
+}
+.ts-dot {
+  position: absolute; width:7px; height:7px;
+  border-radius:50%; transform:translateX(-50%);
+  cursor:pointer; transition:transform 0.2s;
+  top: 0;
+}
+.ts-dot:hover { transform:translateX(-50%) scale(1.4); }
+
+/* People grid */
+.people-section {
+  padding: 20px 28px 0;
+}
+.ps-label {
+  font-family:'Noto Sans SC',sans-serif; font-size:9px;
+  letter-spacing:0.5em; color:var(--r3); font-weight:200;
+  margin-bottom:14px; padding-bottom:8px;
+  border-bottom: 1px solid var(--line2);
+}
+
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 1px; background: var(--line2);
+  border: 1px solid var(--line2);
+  margin-bottom: 28px;
+}
+
+.person-card {
+  background: var(--white); padding:16px 18px;
+  cursor:pointer; transition:background 0.2s;
+  border-left: 3px solid transparent;
+  display:flex; flex-direction:column; gap:6px;
+}
+.person-card:hover { background:var(--r8); border-left-color:var(--r4); }
+.person-card.active { background:var(--r7); border-left-color:var(--r2); }
+
+.pc-birth {
+  font-family:'Noto Sans SC',sans-serif; font-size:8px;
+  letter-spacing:0.35em; color:var(--r4); font-weight:200;
+}
+.pc-name { font-size:16px; font-weight:600; letter-spacing:0.08em; color:var(--r1); }
+.pc-role {
+  font-family:'Noto Sans SC',sans-serif; font-size:9px;
+  letter-spacing:0.2em; color:var(--r3); font-weight:300;
+}
+.pc-quote {
+  font-size:11px; line-height:1.9; color:var(--ink3);
+  font-style:italic; margin-top:2px;
+  border-left:1px solid var(--r6); padding-left:9px;
+}
+.pc-topics { display:flex; gap:5px; flex-wrap:wrap; margin-top:4px; }
+.pc-topic {
+  font-family:'Noto Sans SC',sans-serif; font-size:7.5px;
+  letter-spacing:0.15em; padding:2px 6px;
+  border:1px solid; font-weight:200;
+}
+
+/* Gazetteer section */
+.gazette-section {
+  padding: 20px 28px 32px;
+  border-top: 1px solid var(--line);
+  background: var(--paper2);
+}
+.gz-header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.gz-label {
+  font-family:'Noto Sans SC',sans-serif; font-size:9px;
+  letter-spacing:0.5em; color:var(--b3); font-weight:200;
+}
+.gz-divider { flex:1; height:1px; background:rgba(42,64,88,0.1); }
+.gz-source {
+  font-family:'Noto Sans SC',sans-serif; font-size:8px;
+  letter-spacing:0.2em; color:var(--b4); font-weight:200;
+}
+.gz-text {
+  font-size:13px; line-height:2.4; color:rgba(26,40,56,0.65);
+  font-style:italic;
+  border-left:2px solid rgba(106,144,176,0.2);
+  padding-left:16px;
+}
+
+/* Right — person detail */
+#person-detail {
+  border-left:1px solid var(--line);
+  background: var(--white);
+  overflow-y:auto; display:flex; flex-direction:column;
+}
+#person-detail::-webkit-scrollbar { width:2px; }
+#person-detail::-webkit-scrollbar-thumb { background:var(--line); }
+
+.pd-empty {
+  flex:1; display:flex; flex-direction:column;
+  align-items:center; justify-content:center;
+  gap:10px; opacity:0.25;
+}
+.pd-empty-icon { font-size:30px; }
+.pd-empty-txt {
+  font-family:'Noto Sans SC',sans-serif; font-size:10px;
+  letter-spacing:0.4em; color:var(--r3); font-weight:200;
+}
+
+/* Person detail content */
+.pd-photo-row {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:1px; background:var(--line2);
+  border-bottom:1px solid var(--line);
+}
+.pd-photo {
+  aspect-ratio:1; background:var(--r8);
+  display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:8px; opacity:0.5;
+}
+.pd-photo-icon { font-size:24px; }
+.pd-photo-lbl {
+  font-family:'Noto Sans SC',sans-serif; font-size:8px;
+  letter-spacing:0.3em; color:var(--r3); font-weight:200;
+}
+
+/* Map pin for person */
+.pd-map-mini {
+  aspect-ratio:1; background:var(--paper2); position:relative; overflow:hidden;
+}
+.pd-map-mini svg { width:100%; height:100%; }
+
+.pd-body { padding:22px 26px 30px; }
+
+.pd-birth-tag {
+  font-family:'Noto Sans SC',sans-serif; font-size:9px;
+  letter-spacing:0.5em; color:var(--r3); font-weight:200; margin-bottom:6px;
+}
+.pd-name-big {
+  font-size:28px; font-weight:700; letter-spacing:0.1em;
+  color:var(--r1); line-height:1; margin-bottom:4px;
+}
+.pd-role-line {
+  font-family:'Noto Sans SC',sans-serif; font-size:10px;
+  letter-spacing:0.3em; color:var(--r3); font-weight:300; margin-bottom:16px;
+}
+.pd-divider { width:24px; height:1px; background:var(--r4); opacity:0.4; margin-bottom:18px; }
+
+/* Life timeline */
+.life-bar {
+  display:flex; align-items:flex-end; height:32px; gap:1px; margin-bottom:6px;
+}
+.lb-seg {
+  flex:1; background:var(--r7); min-width:2px; transition:background 0.2s;
+}
+.lb-seg.era-republic { background:rgba(58,26,8,0.15); }
+.lb-seg.era-prc { background:rgba(107,51,24,0.2); }
+.lb-seg.era-reform { background:rgba(154,82,40,0.3); }
+.lb-seg.era-current { background:var(--r5); }
+.lb-seg.mark { background:var(--r2); }
+.life-bar-labels {
+  display:flex; justify-content:space-between;
+  font-family:'Noto Sans SC',sans-serif; font-size:7px;
+  letter-spacing:0.15em; color:var(--r5); font-weight:200;
+  margin-bottom:16px;
+}
+
+.pd-section-lbl {
+  font-family:'Noto Sans SC',sans-serif; font-size:8px;
+  letter-spacing:0.5em; color:var(--r3); font-weight:200;
+  padding-bottom:7px; border-bottom:1px solid var(--line); margin-bottom:12px;
+  margin-top:20px;
+}
+
+/* Oral history blocks */
+.oral-block {
+  background:var(--paper); border:1px solid var(--line);
+  padding:14px 16px; margin-bottom:8px;
+}
+.oral-topic {
+  font-family:'Noto Sans SC',sans-serif; font-size:8px;
+  letter-spacing:0.4em; color:var(--r3); font-weight:200; margin-bottom:8px;
+  display:flex; align-items:center; gap:8px;
+}
+.oral-topic-dot { width:4px; height:4px; border-radius:50%; background:var(--r4); }
+.oral-quote {
+  font-size:12.5px; line-height:2.3; color:var(--ink2);
+  font-style:italic;
+}
+.oral-note {
+  font-family:'Noto Sans SC',sans-serif; font-size:9px;
+  letter-spacing:0.2em; color:var(--r4); font-weight:200;
+  margin-top:8px; padding-top:8px; border-top:1px solid var(--line2);
+}
+
+/* AI synthesis */
+.ai-synthesis {
+  background:var(--paper2); border:1px solid var(--line);
+  padding:16px; margin-bottom:8px;
+}
+.ai-syn-tag {
+  font-family:'Noto Sans SC',sans-serif; font-size:8px;
+  letter-spacing:0.4em; color:var(--r3); font-weight:200; margin-bottom:10px;
+}
+.ai-syn-text {
+  font-size:13px; line-height:2.5; color:var(--ink2); font-weight:300;
+}
+.ai-syn-text p { margin-bottom:0.9em; }
+.ai-badge {
+  display:inline-flex; align-items:center; gap:5px;
+  font-family:'Noto Sans SC',sans-serif; font-size:8px;
+  letter-spacing:0.3em; color:var(--r4);
+  border:1px solid var(--line); padding:3px 9px; margin-top:12px;
+}
+.ai-badge::before { content:'◈'; color:var(--r5); }
+
+/* Gazette in detail */
+.gz-block {
+  background:rgba(26,40,56,0.03); border:1px solid rgba(42,64,88,0.1);
+  padding:14px 16px; margin-bottom:8px;
+}
+.gz-block-tag {
+  font-family:'Noto Sans SC',sans-serif; font-size:8px;
+  letter-spacing:0.4em; color:var(--b3); font-weight:200; margin-bottom:8px;
+}
+.gz-block-text {
+  font-size:12px; line-height:2.2; color:rgba(26,40,56,0.6); font-style:italic;
+}
+.gz-block-src {
+  font-family:'Noto Sans SC',sans-serif; font-size:8px;
+  letter-spacing:0.2em; color:var(--b4); font-weight:200;
+  margin-top:6px;
+}
+</style>
+</head>
+<body>
+
+<!-- ══ ATLAS VIEW ══ -->
+<div id="view-atlas">
+  <div id="atlas-layout">
+
+    <div class="topbar">
+      <div class="tb-project">四川村落当代志</div>
+      <div class="tb-sep"></div>
+      <div class="tb-crumb">SICHUAN VILLAGE CONTEMPORARY CHRONICLES</div>
+      <div class="tb-right">
+        <button class="tb-btn on">地图总览</button>
+        <button class="tb-btn" onclick="switchToVillage()">明月村详情 →</button>
+      </div>
+    </div>
+
+    <div id="atlas-body">
+      <div id="atlas-left">
+        <div class="al-hero">
+          <svg class="al-rooftop" viewBox="0 0 300 56" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 56 L0 38 L20 38 L20 28 L30 20 L40 28 L40 38 L55 38 L55 30 L65 22 L75 30 L75 38 L95 38 L95 26 L110 14 L125 26 L125 38 L145 38 L145 32 L155 24 L165 32 L165 38 L185 38 L185 28 L198 18 L211 28 L211 38 L230 38 L230 30 L242 20 L254 30 L254 38 L270 38 L270 26 L283 15 L295 26 L295 38 L300 38 L300 56Z" fill="#6b3318"/>
+          </svg>
+          <div class="al-eyebrow">收录村落</div>
+          <div class="al-num">12<span class="al-unit">个</span></div>
+          <div class="al-desc">四川盆地 · 川西平原 · 盆周山区 · 进行中</div>
+        </div>
+
+        <div class="al-stats">
+          <div class="al-stat">
+            <div class="al-stat-n" id="as-people">68</div>
+            <div class="al-stat-k">位受访者</div>
+          </div>
+          <div class="al-stat">
+            <div class="al-stat-n" id="as-hours">34</div>
+            <div class="al-stat-k">小时录音</div>
+          </div>
+          <div class="al-stat">
+            <div class="al-stat-n" id="as-done">4</div>
+            <div class="al-stat-k">村已完成</div>
+          </div>
+        </div>
+
+        <div class="village-list" id="atlas-vlist"></div>
+
+        <div class="al-footer">
+          <div class="prog-row"><span>采集进度</span><span>4 / 12 村</span></div>
+          <div class="prog-track"><div class="prog-fill" style="width:33%"></div></div>
+        </div>
+      </div>
+
+      <div id="atlas-map">
+        <svg id="atlas-bg-villages" style="position:absolute;bottom:0;left:0;right:0;width:100%;height:42%;opacity:0.06;pointer-events:none;z-index:0" viewBox="0 0 900 200" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Village rooftop skyline -->
+          <path d="M0 200 L0 140 L25 140 L25 120 L40 105 L55 120 L55 140 L80 140 L80 125 L95 110 L110 125 L110 140 L140 140 L140 128 L158 110 L176 128 L176 140 L210 140 L210 122 L228 104 L246 122 L246 140 L280 140 L280 130 L295 115 L310 130 L310 140 L345 140 L345 125 L362 108 L379 125 L379 140 L420 140 L420 130 L438 112 L456 130 L456 140 L490 140 L490 120 L510 100 L530 120 L530 140 L570 140 L570 128 L588 112 L606 128 L606 140 L645 140 L645 122 L665 104 L685 122 L685 140 L720 140 L720 130 L738 114 L756 130 L756 140 L790 140 L790 125 L808 108 L826 125 L826 140 L860 140 L860 128 L876 115 L892 128 L892 140 L900 140 L900 200Z" fill="#6b3318"/>
+        </svg>
+
+        <svg id="atlas-svg" viewBox="0 0 700 570" xmlns="http://www.w3.org/2000/svg" style="position:relative;z-index:1;width:100%;height:100%">
+          <defs>
+            <filter id="softGlow2">
+              <feGaussianBlur stdDeviation="4" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+          <!-- Terrain grid -->
+          <g stroke="rgba(107,51,24,0.05)" stroke-width="1">
+            <line x1="0" y1="142" x2="700" y2="142"/>
+            <line x1="0" y1="285" x2="700" y2="285"/>
+            <line x1="0" y1="427" x2="700" y2="427"/>
+            <line x1="175" y1="0" x2="175" y2="570"/>
+            <line x1="350" y1="0" x2="350" y2="570"/>
+            <line x1="525" y1="0" x2="525" y2="570"/>
+          </g>
+          <!-- Chengdu rivers (simplified Min Jiang) -->
+          <path d="M270 80 Q300 150 310 250 Q318 330 305 430 Q295 500 280 570" fill="none" stroke="rgba(106,144,176,0.15)" stroke-width="2"/>
+          <path d="M380 0 Q370 80 365 160 Q358 250 362 330 Q368 400 380 480 Q388 530 400 570" fill="none" stroke="rgba(106,144,176,0.12)" stroke-width="1.5"/>
+
+          <g id="atlas-conn2"></g>
+          <g id="atlas-nodes2"></g>
+
+          <!-- Chengdu marker -->
+          <circle cx="350" cy="288" r="16" fill="rgba(107,51,24,0.06)"/>
+          <circle cx="350" cy="288" r="5" fill="#6b3318"/>
+          <circle cx="350" cy="288" r="9" fill="none" stroke="#6b3318" stroke-width="0.8" opacity="0.3"/>
+          <text x="350" y="276" text-anchor="middle" fill="#6b3318" font-size="10" font-family="'Noto Serif SC'" letter-spacing="3" font-weight="700">成都</text>
+
+          <!-- Region labels -->
+          <text x="100" y="50" fill="rgba(107,51,24,0.2)" font-size="9" font-family="'Noto Sans SC'" letter-spacing="3">川西平原</text>
+          <text x="520" y="100" fill="rgba(107,51,24,0.15)" font-size="9" font-family="'Noto Sans SC'" letter-spacing="3">盆周山区</text>
+          <text x="480" y="460" fill="rgba(107,51,24,0.15)" font-size="9" font-family="'Noto Sans SC'" letter-spacing="3">川南丘陵</text>
+        </svg>
+
+        <div id="map-card">
+          <div class="mc-name" id="mc-name"></div>
+          <div class="mc-meta" id="mc-meta"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ VILLAGE VIEW ══ -->
+<div id="view-village" class="hidden">
+  <div id="village-layout">
+
+    <div class="topbar">
+      <button class="back-btn" onclick="switchToAtlas()">四川村落当代志</button>
+      <div class="tb-sep"></div>
+      <div class="tb-crumb" id="vv-crumb">明月村 · 蒲江县</div>
+      <div class="tb-right">
+        <button class="tb-btn" onclick="switchToPerson(0)">王德清 →</button>
+      </div>
+    </div>
+
+    <div id="village-body">
+
+      <div id="village-main">
+        <!-- Hero -->
+        <div class="vh-hero">
+          <svg class="vh-bg" viewBox="0 0 700 160" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M0 160 L0 110 L40 110 L40 88 L60 68 L80 88 L80 110 L120 110 L120 92 L142 72 L164 92 L164 110 L210 110 L210 95 L235 72 L260 95 L260 110 L310 110 L310 88 L338 62 L366 88 L366 110 L420 110 L420 95 L448 74 L476 95 L476 110 L530 110 L530 90 L558 68 L586 90 L586 110 L640 110 L640 95 L662 78 L684 95 L684 110 L700 110 L700 160Z" fill="#6b3318"/>
+            <path d="M0 160 L0 130 L60 130 L60 118 L80 105 L100 118 L100 130 L180 130 L180 120 L200 108 L220 120 L220 130 L320 130 L320 118 L345 104 L370 118 L370 130 L480 130 L480 120 L502 106 L524 120 L524 130 L620 130 L620 118 L645 104 L670 118 L670 130 L700 130 L700 160Z" fill="#9a5228" opacity="0.5"/>
+          </svg>
+          <div class="vh-info">
+            <div class="vh-eyebrow">MINGYUE VILLAGE · 蒲江县 · 成佳镇</div>
+            <div class="vh-name" id="vh-name">明月村</div>
+            <div class="vh-sub" id="vh-sub">茶山丘陵地带 · 2025.01 首次到访 · 两次田野</div>
+          </div>
+          <div class="vh-stats">
+            <div><div class="vh-stat-n" id="vh-people">12</div><div class="vh-stat-k">位受访者</div></div>
+            <div><div class="vh-stat-n" id="vh-hours">6.5</div><div class="vh-stat-k">小时录音</div></div>
+          </div>
+        </div>
+
+        <!-- Birth timeline -->
+        <div class="timeline-strip">
+          <div class="ts-label">受访者出生年份分布</div>
+          <div class="ts-track" id="ts-track">
+            <div class="ts-decade" style="border-left:none">1920s</div>
+            <div class="ts-decade">1930s</div>
+            <div class="ts-decade">1940s</div>
+            <div class="ts-decade">1950s</div>
+            <div class="ts-decade">1960s</div>
+            <div class="ts-decade">1970s</div>
+            <div class="ts-decade">1980s</div>
+          </div>
+        </div>
+
+        <!-- People grid -->
+        <div class="people-section">
+          <div class="ps-label">口述史档案 · 12位受访者</div>
+          <div class="people-grid" id="people-grid"></div>
+        </div>
+
+        <!-- Gazetteer -->
+        <div class="gazette-section">
+          <div class="gz-header">
+            <div class="gz-label">地方志索引</div>
+            <div class="gz-divider"></div>
+            <div class="gz-source">《蒲江县志》· 1994年版 / 《成佳镇志》</div>
+          </div>
+          <div class="gz-text">
+            明月村旧属蒲江县成佳区，地处川西低山丘陵，以茶叶种植为主要生计。民国年间，当地茶叶经由成都销往川北，抗战时期曾接收疏散工厂一处。一九五〇年代土地改革后，原茶山逐步转为集体耕作，一九八〇年代分田到户，部分老茶树方得保留至今。近年因艺术乡建而声名渐起，外来者增多，村落面貌与人口结构均发生深刻变化。
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: person detail -->
+      <div id="person-detail">
+        <div class="pd-empty" id="pd-empty">
+          <div class="pd-empty-icon">👤</div>
+          <div class="pd-empty-txt">点击人物查看口述档案</div>
+        </div>
+        <div id="pd-content" style="display:none"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── VILLAGE DATA ──────────────────────────────────────────────────────────
+const VILLAGES = [
+  { id:0, name:"明月村", county:"蒲江县", region:"川西丘陵", type:"茶山村落", people:12, hours:6.5, status:"complete", pos:[242,362] },
+  { id:1, name:"战旗村", county:"郫都区", region:"川西平原", type:"红色村落", people:14, hours:7.2, status:"complete", pos:[310,242] },
+  { id:2, name:"桃坪羌寨", county:"理县", region:"岷江上游", type:"羌族聚落", people:10, hours:5.8, status:"complete", pos:[148,198] },
+  { id:3, name:"上里古镇", county:"雅安市", region:"川藏茶马道", type:"古道驿站", people:11, hours:6.0, status:"partial", pos:[208,418] },
+  { id:4, name:"碑记镇", county:"资中县", region:"川中丘陵", type:"农耕村落", people:0, hours:0, status:"none", pos:[462,408] },
+  { id:5, name:"三汇镇", county:"渠县", region:"川东平行岭谷", type:"场镇", people:0, hours:0, status:"none", pos:[598,288] },
+  { id:6, name:"罗城古镇", county:"犍为县", region:"川南丘陵", type:"船形场镇", people:0, hours:0, status:"none", pos:[388,498] },
+  { id:7, name:"李庄古镇", county:"宜宾市", region:"长江沿岸", type:"抗战文化村", people:0, hours:0, status:"none", pos:[448,528] },
+  { id:8, name:"元通古镇", county:"崇州市", region:"川西平原", type:"水乡码头", people:0, hours:0, status:"none", pos:[262,308] },
+  { id:9, name:"黄龙溪", county:"双流区", region:"岷江下游", type:"古场镇", people:0, hours:0, status:"none", pos:[358,388] },
+  { id:10, name:"安仁古镇", county:"大邑县", region:"川西平原", type:"庄园聚落", people:0, hours:0, status:"none", pos:[228,348] },
+  { id:11, name:"洛带古镇", county:"龙泉驿区", region:"龙泉山", type:"客家聚落", people:0, hours:0, status:"none", pos:[428,308] },
+];
+
+const VC = { complete:"#9a5228", partial:"#c07840", none:"#c8b09a" };
+const VO = { complete:1, partial:0.75, none:0.38 };
+const VL = { complete:"已完成", partial:"采集中", none:"未到访" };
+
+// ── PEOPLE DATA ───────────────────────────────────────────────────────────
+const PEOPLE = [
+  {
+    id:0, name:"王德清", birth:1932, age:93,
+    role:"茶农 · 原生产队长",
+    quote:"那时候茶叶是公家的，我们采了交给队里，一斤给几分工分。自己想喝茶，得等队长开恩。",
+    topics:[{t:"土地改革",c:"#9a5228"},{t:"集体化",c:"#7a4018"},{t:"茶叶",c:"#5a8a3a"}],
+    coords:"30.4218°N  103.4876°E",
+    mapX:65, mapY:55,
+    oral:[
+      { topic:"土地改革（1950-52）", quote:"分田那年我十八岁，头一次看到自家地头插了牌子，写着'王德清'三个字。我爷爷站在地里哭了，说他这辈子就等这一天。但没过几年，又要合进去。" },
+      { topic:"集体化时期（1955-78）", quote:"大集体那些年，最难是三年困难时期。我们村饿死了七个人，都是老人。那时候地里种了粮食，但是要交公粮，留下的不够吃。大家去山上挖野菜，把树皮也剥了煮。" },
+      { topic:"分田到户（1982）", quote:"分到户那天晚上，男人们喝酒喝到天亮。不是因为高兴，是因为怕——单干了，遇到坏年头怎么办？但后来证明还是分了好。" },
+    ],
+    history:"《蒲江县志》记载，一九五三年成佳区完成土地改革，翌年建立初级农业合作社，明月村（时称明月生产队）为其中之一。",
+    hist_src:"《蒲江县志》· 1994 · 第七章",
+    narrative:"<p>王德清的一生是一部缩略的二十世纪中国农村史。从土改分田到大集体，从三年困难时期到分田到户，每一次国家政策的转向，都在他的身体和记忆里留下了印记。</p><p>他说起饿死的七个老人，声音平静，像是在讲一件很久以前的事，但他的手攥紧了茶杯。那个冬天是他记忆的底色，之后所有的好年头都在跟那个冬天比。</p>"
+  },
+  {
+    id:1, name:"李翠芬", birth:1938, age:87,
+    role:"绣娘 · 赤脚医生（退）",
+    quote:"我做了二十年赤脚医生，接生了这个村一半的人。现在那些娃儿都五六十岁了，见了我还叫李婆婆。",
+    topics:[{t:"赤脚医生",c:"#9a5228"},{t:"妇女",c:"#7a4018"},{t:"接生",c:"#6a5a3a"}],
+    coords:"30.4212°N  103.4882°E",
+    mapX:80, mapY:72,
+    oral:[
+      { topic:"赤脚医生经历（1968-88）", quote:"那时候没有医院，村里人生病了就找我。我的药箱里就那几样药：红汞、碘酒、磺胺片。接生要自己烧水消毒，冬天手冻僵了还要接着干。我接生的第一个娃儿难产，母亲最后没保住，那一晚上我哭了很久。" },
+      { topic:"女性的生活（1950s-70s）", quote:"那时候说妇女能顶半边天，但家里的活还是女人做。白天下地挣工分，晚上回来做饭、喂猪、喂娃娃。男人收工了就坐着等吃饭。半边天，是外面那半边。" },
+    ],
+    history:"《蒲江县志》载，文化大革命期间，全县推行赤脚医生制度，至一九七六年全县培训赤脚医生三百余名，承担农村基层医疗工作。",
+    hist_src:"《蒲江县志》· 1994 · 第十四章",
+    narrative:"<p>李翠芬把「接生了半个村」说得很随意，像是一件普通的事。但在那个年代，她的药箱和那双手，是很多人进入这个世界的唯一通道。</p><p>她说「妇女能顶半边天，是外面那半边」，笑着说的，但那个笑里有什么东西没有散开。</p>"
+  },
+  {
+    id:2, name:"陈有德", birth:1945, age:80,
+    role:"木匠 · 前村支书",
+    quote:"我当了十二年支书，最自豪的是修了那条路。之前出村要走两个小时山路，现在摩托车二十分钟。",
+    topics:[{t:"基层治理",c:"#9a5228"},{t:"改革开放",c:"#7a4018"},{t:"乡村建设",c:"#5a6a3a"}],
+    coords:"30.4225°N  103.4868°E",
+    mapX:45, mapY:80,
+    oral:[
+      { topic:"担任村支书（1988-2000）", quote:"当支书那十二年，说是干部，其实比农民还要农民。上面要完成任务，下面要稳住人心。收粮食要收，但遇到哪家困难，也得想办法通融。这个平衡最难做。" },
+      { topic:"修路（1995）", quote:"修路的钱一部分是上面拨的，一部分是村民集资，还有一部分是我去县城跑了十几次要来的。路修好那天，全村放了鞭炮。那是我在这个位置上最高兴的一天。" },
+    ],
+    history:"一九九〇年代，蒲江县开展农村道路硬化工程，明月村所在成佳镇于一九九四至一九九八年间完成主要村道改造。",
+    hist_src:"《蒲江县志》续编 · 2008",
+    narrative:"<p>陈有德的骄傲藏在那条路里。他说修路时去县城「跑了十几次」，每次去都是自己掏钱坐车，从没想过要报销。那个年代的基层干部，有很多是这样的。</p><p>他说这话时，眼睛看向窗外，窗外就是那条路。</p>"
+  },
+  {
+    id:3, name:"张秀华", birth:1952, age:73,
+    role:"知青（返乡） · 现茶叶合作社成员",
+    quote:"我在大山里插队五年，二十五岁才回来。回来时我妈哭了，说你都老了。我才二十五岁。",
+    topics:[{t:"上山下乡",c:"#9a5228"},{t:"知青",c:"#7a4018"},{t:"返乡",c:"#6a5a3a"}],
+    coords:"30.4230°N  103.4890°E",
+    mapX:92, mapY:42,
+    oral:[
+      { topic:"上山下乡（1969-74）", quote:"我们那一批，成都来的知青十八个人，被分到茂县一个山沟里。第一个冬天，有个女娃娃冻坏了手，截了两根手指。我每天晚上都哭，但白天不能哭，怕同伴看见。" },
+      { topic:"返乡之后", quote:"回来之后发现，村里的同龄人都已经结婚生娃了。我们知青晚了五年。有些人一辈子就晚了这五年，很多事都来不及了。" },
+    ],
+    history:"一九六八至一九七八年，四川共有城镇知识青年约一百二十万人下乡。蒲江县接收知青约两千余人，分散于各乡镇生产队。",
+    hist_src:"《四川知青史》· 2012",
+    narrative:"<p>张秀华说「我才二十五岁」，那个「才」字里装着五年，和五年之后慢慢明白过来的事。</p><p>她不怨恨，或者说她的怨恨已经变成了别的东西——一种非常安静的、对时间的精确感知。她知道什么东西失去了，也知道失去的无法追回。</p>"
+  },
+  {
+    id:4, name:"周明亮", birth:1958, age:67,
+    role:"外出务工者（返乡） · 现经营民宿",
+    quote:"我在广东打了十八年工，做过制衣厂、电子厂、建筑工地。五十岁回来，村里已经不认识我了。",
+    topics:[{t:"务工潮",c:"#9a5228"},{t:"留守",c:"#7a4018"},{t:"返乡创业",c:"#5a6a3a"}],
+    coords:"30.4208°N  103.4872°E",
+    mapX:58, mapY:65,
+    oral:[
+      { topic:"外出务工（1988-2006）", quote:"九二年那一波，村里走了一半的青壮年。我跟着去了广东东莞。那时候工资也不高，但比在地里刨食强。我寄钱回家，我爸妈帮我带娃，这就是那个年代大多数人的活法。" },
+      { topic:"留守家庭的代价", quote:"我儿子是爷爷奶奶带大的，见我就叫叔叔。后来才改口叫爸爸，但那个叫法一直有点别扭。这是我这辈子最遗憾的事，比什么都遗憾。" },
+    ],
+    history:"一九九〇年代起，四川成为全国最大的劳动力输出省份之一，高峰期每年输出农村劳动力逾二千万人。",
+    hist_src:"《四川农村社会变迁调查》· 2010",
+    narrative:"<p>周明亮的民宿装修得很好，墙上挂着他在广东打工时拍的照片——年轻，瘦，站在厂房门口。</p><p>他说儿子叫他「叔叔」，然后笑了。那个笑是一个人为了不哭而笑的样子。十八年换来的，是这一声叫错的称呼，和之后一生的补救。</p>"
+  },
+  {
+    id:5, name:"何翠英", birth:1965, age:60,
+    role:"留守妇女 · 现土特产店主",
+    quote:"那二十年，村里就是老人和女人。男人都走了。地还在，娃还在，我们就还在。",
+    topics:[{t:"留守妇女",c:"#9a5228"},{t:"土地",c:"#7a4018"},{t:"农村变迁",c:"#6a5a3a"}],
+    coords:"30.4222°N  103.4895°E",
+    mapX:104, mapY:58,
+    oral:[
+      { topic:"留守岁月（1990s-2000s）", quote:"男人走了以后，地要种，公婆要照顾，娃娃要上学。一个人扛三个人的事。那时候也没想那么多，就是一天一天过。后来想起来，才知道那些年有多难。" },
+      { topic:"村落的变化", quote:"现在村里搞旅游了，来了很多城里人。刚开始我们不习惯，觉得他们奇怪——怎么会花钱来住我们这种地方。后来才知道，他们找的就是我们这种地方。" },
+    ],
+    history:"二〇〇〇年代后，随着「乡村旅游」政策推进，蒲江县明月村逐步发展为成都近郊知名的艺术乡建试验地，常住人口结构随之改变。",
+    hist_src:"《蒲江县乡村振兴报告》· 2019",
+    narrative:"<p>何翠英说「地还在，娃还在，我们就还在」，这是一种最朴素的留守逻辑，也是二十年农村社会学研究无法完全捕捉的东西。</p><p>她现在卖土特产，会用手机直播，笑起来很响亮。但她说「那些年有多难」时，那个「后来才知道」让人心里一紧。</p>"
+  },
+  {
+    id:6, name:"刘国强", birth:1970, age:55,
+    role:"村小教师（退） · 本地文史爱好者",
+    quote:"我在这个村的小学教了三十年书，亲眼看着学生从一百多个减到十几个，最后学校合并了。",
+    topics:[{t:"农村教育",c:"#9a5228"},{t:"人口流失",c:"#7a4018"},{t:"地方文史",c:"#5a6a3a"}],
+    coords:"30.4215°N  103.4860°E",
+    mapX:38, mapY:90,
+    oral:[
+      { topic:"农村教育的衰落", quote:"学生减少是从九五年开始明显的，每年少一批。到二〇〇八年，全校只剩十八个学生了，其中十几个是留守儿童。我一个人教三个年级。后来县里说学校要撤并，我去县教育局申诉，没有用。" },
+      { topic:"记录地方历史", quote:"我退休以后开始整理村里的历史。走访了五十多位老人，记了二十几本笔记。那些老人现在走了一半了，他们知道的事，除了我记下来，就彻底消失了。" },
+    ],
+    history:"二〇〇〇年代，随农村人口减少，四川推行农村学校撤并政策，全省农村小学数量由二〇〇〇年的约三万所减至二〇一〇年的约一万二千所。",
+    hist_src:"《四川教育年鉴》· 2010",
+    narrative:"<p>刘国强的二十几本笔记是这个项目最意外的发现。一个村小教师，用退休后的时间做着和这个档案一样的事——记录那些即将消失的声音。</p><p>他说「除了我记下来，就彻底消失了」，说这话时他把茶杯推过来，让我看他写的字。那些字很工整，像是他教给学生的那种字。</p>"
+  },
+  {
+    id:7, name:"赵淑珍", birth:1948, age:77,
+    role:"老茶农",
+    quote:"我家的那几棵老茶树，是我奶奶的奶奶种的。我死了以后，不知道还有没有人管它们。",
+    topics:[{t:"茶叶",c:"#5a8a3a"},{t:"家族记忆",c:"#9a5228"},{t:"土地",c:"#7a4018"}],
+    coords:"30.4232°N  103.4878°E",
+    mapX:72, mapY:35,
+    oral:[
+      { topic:"老茶树的历史", quote:"大集体那时候，这些老茶树差点被砍了，说是要种粮食。我奶奶跪在树前面不起来，才保住了。后来分田到户，这些树就归了我们家。" },
+    ],
+    history:"明月村境内保存有部分清代遗留老茶树，树龄逾百年，为当地茶叶品种保存的重要基因资源。",
+    hist_src:"《蒲江茶叶志》· 2005",
+    narrative:"<p>赵淑珍说她奶奶跪在茶树前，那棵树活过了大跃进、活过了文革，现在还在她院子里。</p><p>她说「不知道还有没有人管它们」，不是抱怨，是一个人在做一道没有答案的算术题。</p>"
+  },
+  {
+    id:8, name:"吴建国", birth:1975, age:50,
+    role:"返乡创业者 · 有机茶园主",
+    quote:"我在城里做了十年IT，三十五岁回来种茶，朋友都说我疯了。现在他们来买我的茶。",
+    topics:[{t:"返乡创业",c:"#9a5228"},{t:"有机农业",c:"#5a8a3a"},{t:"新农人",c:"#6a6a3a"}],
+    coords:"30.4205°N  103.4898°E",
+    mapX:110, mapY:80,
+    oral:[
+      { topic:"放弃城市返乡（2010）", quote:"回来的决定是在我妈生病之后做的。在医院陪床那段时间，我想了很多。城里那份工作，离开了就离开了，但这里的地和人是我的根。" },
+    ],
+    history:"二〇一〇年代以来，蒲江县通过政策扶持，吸引了一批受过高等教育的青年返乡从事现代农业，其中以有机茶、猕猴桃种植为主。",
+    hist_src:"《蒲江县农业发展报告》· 2020",
+    narrative:"<p>吴建国是这个村年龄最小的受访者，也是唯一一个主动选择回来的人。他的故事是一个不同的版本：不是被留在这里，而是选择回到这里。</p><p>他朋友说他疯了，他把这句话讲得很轻巧。但轻巧背后是十年的想清楚。</p>"
+  },
+];
+
+// ── BUILD ATLAS MAP ────────────────────────────────────────────────────────
+const CX=350, CY=288;
+const connG=document.getElementById('atlas-conn2');
+const nodeG=document.getElementById('atlas-nodes2');
+const vlist=document.getElementById('atlas-vlist');
+
+VILLAGES.forEach(v => {
+  const [vx,vy]=v.pos, col=VC[v.status], op=VO[v.status];
+  const done=v.status==='complete', part=v.status==='partial';
+
+  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  line.setAttribute('x1',CX);line.setAttribute('y1',CY);
+  line.setAttribute('x2',vx);line.setAttribute('y2',vy);
+  line.setAttribute('stroke',col);
+  line.setAttribute('stroke-width',done?'1.2':'0.6');
+  line.setAttribute('stroke-dasharray','4 6');
+  line.setAttribute('opacity',done?'0.3':part?'0.15':'0.07');
+  connG.appendChild(line);
+
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+  g.setAttribute('opacity',op); g.dataset.id=v.id;
+  g.style.cursor=v.status!=='none'?'pointer':'default';
+
+  if(done||part){
+    const pr=document.createElementNS('http://www.w3.org/2000/svg','circle');
+    pr.setAttribute('cx',vx);pr.setAttribute('cy',vy);pr.setAttribute('r','8');
+    pr.setAttribute('fill','none');pr.setAttribute('stroke',col);pr.setAttribute('stroke-width','0.8');
+    const a1=document.createElementNS('http://www.w3.org/2000/svg','animate');
+    a1.setAttribute('attributeName','r');a1.setAttribute('values','5;14');
+    a1.setAttribute('dur','3.5s');a1.setAttribute('repeatCount','indefinite');
+    a1.setAttribute('begin',(v.id*0.7)+'s');
+    const a2=document.createElementNS('http://www.w3.org/2000/svg','animate');
+    a2.setAttribute('attributeName','opacity');a2.setAttribute('values','0.45;0');
+    a2.setAttribute('dur','3.5s');a2.setAttribute('repeatCount','indefinite');
+    a2.setAttribute('begin',(v.id*0.7)+'s');
+    pr.appendChild(a1);pr.appendChild(a2);
+    g.appendChild(pr);
+  }
+
+  // House icon shape (simple)
+  const dot=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  dot.setAttribute('x',vx-4);dot.setAttribute('y',vy-3);
+  dot.setAttribute('width','8');dot.setAttribute('height','6');
+  dot.setAttribute('fill',col);
+  const roof=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+  roof.setAttribute('points',`${vx-6},${vy-3} ${vx},${vy-8} ${vx+6},${vy-3}`);
+  roof.setAttribute('fill',col);
+  g.appendChild(dot); g.appendChild(roof);
+
+  const side=vx<CX?-1:1, anc=vx<CX?'end':'start';
+  const lx=vx+side*12;
+
+  const nt=document.createElementNS('http://www.w3.org/2000/svg','text');
+  nt.setAttribute('x',lx);nt.setAttribute('y',vy-5);
+  nt.setAttribute('text-anchor',anc);nt.setAttribute('fill',col);
+  nt.setAttribute('font-size','11');nt.setAttribute('font-family',"'Noto Serif SC',serif");
+  nt.setAttribute('letter-spacing','2');nt.setAttribute('font-weight','600');
+  nt.textContent=v.name;
+  g.appendChild(nt);
+
+  const st=document.createElementNS('http://www.w3.org/2000/svg','text');
+  st.setAttribute('x',lx);st.setAttribute('y',vy+5);
+  st.setAttribute('text-anchor',anc);st.setAttribute('fill',col);
+  st.setAttribute('font-size','7.5');st.setAttribute('font-family',"'Noto Sans SC',sans-serif");
+  st.setAttribute('opacity','0.5');
+  st.textContent=v.county+' · '+v.type;
+  g.appendChild(st);
+
+  if(v.people>0){
+    const bt=document.createElementNS('http://www.w3.org/2000/svg','text');
+    bt.setAttribute('x',lx);bt.setAttribute('y',vy+15);
+    bt.setAttribute('text-anchor',anc);bt.setAttribute('fill',col);
+    bt.setAttribute('font-size','7');bt.setAttribute('font-family',"'Noto Sans SC',sans-serif");
+    bt.setAttribute('opacity','0.4');
+    bt.textContent=v.people+'位受访者 · '+v.hours+'h录音';
+    g.appendChild(bt);
+  }
+
+  const svgEl=document.getElementById('atlas-svg');
+  g.addEventListener('mouseenter',e=>{
+    const r=svgEl.getBoundingClientRect();
+    const sx=r.width/700,sy=r.height/570;
+    const mc=document.getElementById('map-card');
+    mc.style.left=(r.left+vx*sx+14)+'px';
+    mc.style.top=(r.top+vy*sy-16)+'px';
+    document.getElementById('mc-name').textContent=v.name;
+    document.getElementById('mc-meta').innerHTML=
+      `${v.county} · ${v.type}<br>${VL[v.status]}${v.people>0?' · '+v.people+'位受访者':''}<br>${v.region}`;
+    mc.classList.add('show');
+  });
+  g.addEventListener('mouseleave',()=>document.getElementById('map-card').classList.remove('show'));
+  if(v.status!=='none') g.addEventListener('click',()=>switchToVillage());
+  nodeG.appendChild(g);
+
+  // Sidebar
+  const row=document.createElement('div');
+  row.className='vl-row'+(v.id===0?' active':'');
+  row.innerHTML=`
+    <div class="vl-dot" style="background:${col};opacity:${op}"></div>
+    <div class="vl-info">
+      <div class="vl-name">${v.name}</div>
+      <div class="vl-meta">${v.county} · ${v.type}</div>
+    </div>
+    <div class="vl-ct" style="color:${col}">${v.people>0?v.people+'人':VL[v.status]}</div>`;
+  if(v.status!=='none') row.addEventListener('click',()=>switchToVillage());
+  vlist.appendChild(row);
+});
+
+// ── BUILD PEOPLE GRID ─────────────────────────────────────────────────────
+const grid=document.getElementById('people-grid');
+const tsTrack=document.getElementById('ts-track');
+
+PEOPLE.forEach(p=>{
+  // Timeline dot
+  const decades=['1920s','1930s','1940s','1950s','1960s','1970s','1980s'];
+  const decIdx=Math.floor((p.birth-1920)/10);
+  const within=(p.birth-1920)%10;
+  const pct=((decIdx+within/10)/7)*100;
+  const tdot=document.createElement('div');
+  tdot.className='ts-dot';
+  tdot.style.cssText=`left:${pct}%;background:${p.topics[0].c};top:0`;
+  tdot.title=p.name+' '+p.birth;
+  tdot.addEventListener('click',()=>openPerson(p.id));
+  tsTrack.appendChild(tdot);
+
+  // Card
+  const card=document.createElement('div');
+  card.className='person-card'; card.dataset.id=p.id;
+  card.innerHTML=`
+    <div class="pc-birth">${p.birth}年生 · ${p.age}岁</div>
+    <div class="pc-name">${p.name}</div>
+    <div class="pc-role">${p.role}</div>
+    <div class="pc-quote">${p.quote}</div>
+    <div class="pc-topics">${p.topics.map(t=>`<span class="pc-topic" style="color:${t.c};border-color:${t.c}40">${t.t}</span>`).join('')}</div>
+  `;
+  card.addEventListener('click',()=>openPerson(p.id));
+  grid.appendChild(card);
+});
+
+// ── PERSON DETAIL ─────────────────────────────────────────────────────────
+function openPerson(id){
+  const p=PEOPLE[id];
+  document.querySelectorAll('.person-card').forEach(c=>c.classList.toggle('active',parseInt(c.dataset.id)===id));
+  document.getElementById('pd-empty').style.display='none';
+  const cont=document.getElementById('pd-content');
+  cont.style.display='block';
+
+  // Life bar
+  const startY=p.birth, endY=2025;
+  const eras=[
+    {from:1912,to:1949,cls:'era-republic',lbl:'民国'},
+    {from:1949,to:1978,cls:'era-prc',lbl:'建国初期'},
+    {from:1978,to:2000,cls:'era-reform',lbl:'改革开放'},
+    {from:2000,to:2025,cls:'era-current',lbl:'当代'},
+  ];
+  const totalYears=113; // 1912-2025
+  const segs=50;
+  let barHTML='';
+  for(let i=0;i<segs;i++){
+    const y=1912+i*(totalYears/segs);
+    const alive=y>=startY && y<=endY;
+    const era=eras.find(e=>y>=e.from&&y<e.to);
+    const cls=alive?(era?era.cls:'era-current'):'';
+    const mark=alive&&Math.abs(y-p.birth)<3?' mark':'';
+    barHTML+=`<div class="lb-seg ${cls}${mark}" style="${!alive?'opacity:0.2':''}"></div>`;
+  }
+
+  const orals=p.oral.map(o=>`
+    <div class="oral-block">
+      <div class="oral-topic"><div class="oral-topic-dot"></div>${o.topic}</div>
+      <div class="oral-quote">"${o.quote}"</div>
+    </div>
+  `).join('');
+
+  cont.innerHTML=`
+    <div class="pd-photo-row">
+      <div class="pd-photo">
+        <div class="pd-photo-icon">📷</div>
+        <div class="pd-photo-lbl">受访者照片</div>
+      </div>
+      <div class="pd-map-mini">
+        <svg viewBox="0 0 190 190" xmlns="http://www.w3.org/2000/svg">
+          <rect width="190" height="190" fill="#f7f3ec"/>
+          <g fill="none" stroke="rgba(107,51,24,0.1)" stroke-width="0.8">
+            <line x1="0" y1="63" x2="190" y2="63"/>
+            <line x1="0" y1="126" x2="190" y2="126"/>
+            <line x1="63" y1="0" x2="63" y2="190"/>
+            <line x1="126" y1="0" x2="126" y2="190"/>
+          </g>
+          <!-- Field plots -->
+          <rect x="20" y="70" width="30" height="20" fill="rgba(154,82,40,0.08)" stroke="rgba(154,82,40,0.15)" stroke-width="0.5"/>
+          <rect x="55" y="65" width="25" height="25" fill="rgba(90,138,58,0.08)" stroke="rgba(90,138,58,0.12)" stroke-width="0.5"/>
+          <rect x="85" y="72" width="35" height="18" fill="rgba(154,82,40,0.06)" stroke="rgba(154,82,40,0.12)" stroke-width="0.5"/>
+          <rect x="125" y="68" width="28" height="22" fill="rgba(90,138,58,0.08)" stroke="rgba(90,138,58,0.12)" stroke-width="0.5"/>
+          <!-- Path -->
+          <path d="M10 190 Q40 160 ${p.mapX} ${p.mapY+20} Q${p.mapX+5} ${p.mapY+5} ${p.mapX} ${p.mapY-5}" fill="none" stroke="rgba(154,82,40,0.2)" stroke-width="1" stroke-dasharray="3 3"/>
+          <!-- Pin -->
+          <circle cx="${p.mapX}" cy="${p.mapY}" r="5" fill="rgba(154,82,40,0.15)"/>
+          <circle cx="${p.mapX}" cy="${p.mapY}" r="3" fill="#9a5228"/>
+          <line x1="${p.mapX}" y1="${p.mapY}" x2="${p.mapX}" y2="${p.mapY+10}" stroke="#9a5228" stroke-width="1.5"/>
+          <text x="95" y="182" text-anchor="middle" fill="rgba(154,82,40,0.4)" font-size="6.5" font-family="'Noto Sans SC'" letter-spacing="0.5">${p.coords}</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="pd-body">
+      <div class="pd-birth-tag">${p.birth}年生 · 今年${p.age}岁</div>
+      <div class="pd-name-big">${p.name}</div>
+      <div class="pd-role-line">${p.role}</div>
+      <div class="pd-divider"></div>
+
+      <div style="font-family:'Noto Sans SC',sans-serif;font-size:8px;letter-spacing:0.4em;color:var(--r4);font-weight:200;margin-bottom:6px">生命历程</div>
+      <div class="life-bar">${barHTML}</div>
+      <div class="life-bar-labels"><span>1920</span><span>1949</span><span>1978</span><span>2000</span><span>2025</span></div>
+
+      <div class="pd-section-lbl">口述史 · 录音转录</div>
+      ${orals}
+
+      <div class="pd-section-lbl">AI 综合叙事</div>
+      <div class="ai-synthesis">
+        <div class="ai-syn-tag">基于口述 + 地方志 · AI 生成</div>
+        <div class="ai-syn-text">${p.narrative}</div>
+        <div class="ai-badge">AI 生成 · Claude · 基于口述采集与史料对照</div>
+      </div>
+
+      <div class="pd-section-lbl">地方志对照</div>
+      <div class="gz-block">
+        <div class="gz-block-tag">史料索引</div>
+        <div class="gz-block-text">${p.history}</div>
+        <div class="gz-block-src">${p.hist_src}</div>
+      </div>
+    </div>
+  `;
+}
+
+setTimeout(()=>openPerson(0),200);
+
+// ── VIEW SWITCHING ────────────────────────────────────────────────────────
+function switchToVillage(){
+  document.getElementById('view-atlas').classList.add('hidden-left');
+  document.getElementById('view-village').classList.remove('hidden');
+}
+function switchToAtlas(){
+  document.getElementById('view-village').classList.add('hidden');
+  document.getElementById('view-atlas').classList.remove('hidden-left');
+}
+function switchToPerson(id){ openPerson(id); }
+
+// ── COUNTERS ──────────────────────────────────────────────────────────────
+function anim(el,to,sfx=''){
+  let n=0;const s=to/30;
+  const t=setInterval(()=>{ n=Math.min(n+s,to); el.textContent=Math.floor(n)+sfx; if(n>=to)clearInterval(t); },25);
+}
+setTimeout(()=>{
+  anim(document.getElementById('as-people'),68);
+  anim(document.getElementById('as-hours'),34);
+  anim(document.getElementById('as-done'),4);
+},400);
+</script>
+</body>
+</html>
